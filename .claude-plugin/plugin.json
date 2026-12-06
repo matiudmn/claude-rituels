@@ -1,7 +1,7 @@
 {
   "name": "rituels",
-  "version": "1.1.0",
-  "description": "Trois rituels pour Claude Code, en français : ouverture de session, clôture de session et mode bras droit, avec deux agents (exécutant et vérificateur).",
+  "version": "1.2.0",
+  "description": "Six rituels pour Claude Code, en français : ouverture et clôture de session, mode bras droit avec deux agents (exécutant et vérificateur), programme du jour, fin de chantier client et bilan des sessions.",
   "author": {
     "name": "Matthieu Daumain",
     "url": "https://matthieudaumain.fr"
