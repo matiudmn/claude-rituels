@@ -109,8 +109,11 @@ fournisseur, une administration, une notification, le perso).
 ## Étape 5 : marquer
 
 Poser `Répondu-IA` (libellé technique masqué, créé au premier passage) sur chaque fil A et
-B traité sans erreur. C'est la mémoire du skill : un fil en erreur ne le reçoit pas et
-sera repris ; un message arrivé ensuite ne le porte pas.
+B traité sans erreur et entièrement écrit : brouillon créé ou écarté avec sa raison,
+échanges du CRM écrits. Un fil dont l'écriture dans le CRM attend encore l'accord ne le
+reçoit qu'après le oui ; sans accord, il revient au passage suivant. C'est la mémoire du
+skill : un fil en erreur ne le reçoit pas et sera repris ; un message arrivé ensuite ne
+le porte pas.
 
 ## Étape 6 : rapport
 

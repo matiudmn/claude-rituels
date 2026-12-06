@@ -43,13 +43,16 @@ fil, et la boîte ne garde que ce qui attend son regard. Argument : `$ARGUMENTS`
    - **le fichier des règles apprises** (par exemple `tri-mails-regles.md`) ;
    - **l'autorisation de ranger sans relecture**, quand l'utilisateur l'a donnée.
 2. **Mode** :
-   - `TEST` dans l'argument ou le message de lancement, ou premier passage (aucun fil ne
-     porte encore le libellé `Trié`) : **à blanc**. Tout se lit, rien ne s'écrit, et le
-     rapport donne chaque décision prévue.
+   - `TEST` dans l'argument ou le message de lancement : **à blanc**. Tout se lit, rien
+     ne s'écrit, et le rapport donne chaque décision prévue.
    - Sinon, **sur accord** : le rapport de décisions se montre, puis s'applique sur le
-     oui de l'utilisateur.
-   - **Sans relecture** seulement quand le `CLAUDE.md` l'autorise en toutes lettres (cas
-     d'une tâche planifiée chaque matin).
+     oui de l'utilisateur. Le premier passage (aucun fil ne porte encore le libellé
+     `Trié`) est toujours sur accord, avec le tableau complet d'un fil par ligne, même
+     quand le `CLAUDE.md` autorise le tri sans relecture.
+   - **Sans relecture** seulement quand le `CLAUDE.md` ou le prompt de la tâche planifiée
+     l'autorise en toutes lettres (cas d'un passage chaque matin, sans personne pour
+     dire oui). Sans cette autorisation, un passage planifié ne range rien : il rend son
+     rapport de décisions, à appliquer à la prochaine session sur accord.
 3. Aucune liste de tâches désignée : les actions s'écrivent dans le rapport seulement,
    et la fin du rapport propose d'en désigner une dans le `CLAUDE.md`.
 
@@ -68,10 +71,13 @@ Toutes les pages de chaque recherche, un fil sorti par plusieurs recherches se t
 une fois (syntaxe Gmail ; la traduire pour un autre outil) :
 
 - `newer_than:4d -in:sent -in:chats -from:me -label:trié` (4 jours rattrapent un
-  week-end) ;
+  week-end) ; au premier passage, `newer_than:1d` suffit pour un premier rapport
+  lisible ;
 - `label:@répondre OR label:@action` : fils que l'utilisateur a libellés lui-même, qui
   reçoivent leur tâche ;
 - `label:@en-attente older_than:10d` : relances possibles ;
+- `in:sent newer_than:4d -label:trié` : fils que l'utilisateur a lancés lui-même, pour la
+  règle e (attendre une réponse, puis relancer) ;
 - `in:inbox -label:trié` : mail resté dans la boîte sans tri (un transfert depuis une
   autre adresse de l'utilisateur, par exemple).
 
@@ -82,7 +88,8 @@ Noter la liste des identifiants de fils dans le shell : chaque fil reçoit une d
 fils traités ; un fil manquant se traite alors.
 
 **Fil déjà trié et inchangé** : quand tous ses messages portent `Trié`, il garde ses
-libellés. Un seul message sans `Trié` : le fil se relit en entier. Traiter son dernier
+libellés ; seule la règle f (relance) s'évalue encore sur un fil `@En attente`. Un seul
+message sans `Trié` : le fil se relit en entier. Traiter son dernier
 message et ce qui a changé depuis ; les messages précédents donnent le contexte.
 
 ## Étape 3 : décider, fil par fil
@@ -142,7 +149,10 @@ Règles de décision, dans l'ordre :
 - **Création** : titre à l'infinitif, avec l'établissement, sans nom de personne ni
   date (« Répondre à Atelier X : devis photos ») ; lien du fil (pour Gmail :
   `https://mail.google.com/mail/u/0/#all/<threadId>`) ; client ; priorité ; échéance
-  seulement quand le mail en donne une, citée telle quelle, jamais inventée ; durée
+  seulement quand le mail en donne une, citée telle quelle, jamais inventée ; date prévue
+  (aujourd'hui pour une urgence ou une relance due, un jour ouvré avant l'échéance quand
+  il y en a une, le jour ouvré suivant pour une demande d'un client actif ou d'un
+  prospect, aucune sinon : la tâche attend d'être triée) ; durée
   estimée (0,1 h pour une réponse courte, 0,25 h pour une réponse à préparer, 0,5 h pour
   une petite livraison, 1 h au plus sans détail).
 - **Priorité** : urgente pour une panne, un client bloqué, une échéance aujourd'hui ou
@@ -170,9 +180,10 @@ Règles de décision, dans l'ordre :
 - **Balayage** : `in:inbox label:trié -is:starred`. Un fil sans message nouveau et hors
   des cas ci-dessus s'archive ; un cas vraiment incertain reste, avec une ligne « à
   trancher ».
-- **Synchronisation** : un fil dont la tâche est faite depuis moins de 5 jours perd ses
-  libellés `@Répondre`, `@Action` ou `@En attente`, et s'archive quand aucun message
-  n'est arrivé depuis et qu'il ne porte ni étoile ni `@Perso`.
+- **Synchronisation** : chaque fil qui porte `@Répondre` ou `@Action` (recherche de
+  l'étape 2) et dont la tâche est faite perd ce libellé, et s'archive quand aucun
+  message n'est arrivé depuis et qu'il ne porte ni étoile ni `@Perso`. Une liste qui
+  n'enregistre pas la date de fin (un simple fichier) suffit : seul l'état fait compte.
 
 ## Étape 6 : rapport
 
@@ -207,5 +218,6 @@ de mail et celui de la liste de tâches, lance ce skill quand le plugin est inst
 son environnement, ou en reprend les étapes dans son prompt. Une tâche dans le cloud ne
 voit pas le `CLAUDE.md` global de la machine : ses réglages (outils, adresses, fichier
 des règles, autorisation de ranger sans relecture) vont dans son prompt ou dans le
-`CLAUDE.md` du dépôt qu'elle clone. Donner l'autorisation après quelques passages sur
+`CLAUDE.md` du dépôt qu'elle clone, et le fichier des règles apprises vit dans ce
+dépôt. Donner l'autorisation après quelques passages sur
 accord sans correction. `reponses-mails` passe ensuite sur les fils `@Répondre`.

@@ -36,8 +36,10 @@ But : savoir quoi faire tout de suite, sans allers-retours pendant le rituel.
 1. Déduire d'abord de la conversation et de `$ARGUMENTS` : le client, la fenêtre probable,
    les livrables produits.
 2. **Coupure contre la double facturation** : chercher le dernier récap déjà fait pour ce
-   client, dans la conversation (un marqueur de clôture de l'étape 6) et dans le CRM quand
-   le `CLAUDE.md` en décrit un (dernière mission ou dernière saisie de temps close). La
+   client, dans la conversation (un marqueur de clôture de l'étape 6), dans les mails
+   envoyés au client (objet « Récap » ou « Point »), dans sa fiche client et dans le CRM
+   quand le `CLAUDE.md` en décrit un (dernière mission ou dernière saisie de temps
+   close). La
    coupure est le plus récent des deux ; la fenêtre démarre juste après. Sans aucun
    précédent : tout le travail depuis le début de la conversation.
 3. **Saisie déjà commencée ?** Une mission ou des temps saisis à la main dans le CRM pour
@@ -50,7 +52,8 @@ But : savoir quoi faire tout de suite, sans allers-retours pendant le rituel.
    Chercher d'abord dans le CRM, les notes clients et les derniers échanges de mail
    quand ces sources existent.
 6. Poser en **une seule fois** (un seul appel de l'outil de questions, jamais en
-   cascade) les questions dont la réponse n'est pas certaine :
+   cascade ; quatre questions au plus par appel, donc regrouper les manques en une
+   seule) les questions dont la réponse n'est pas certaine :
    - **Client** : lequel, quand plusieurs projets ont été touchés.
    - **Fenêtre** : la confirmer en cas de doute, et demander quel travail hors session
      (à la main, autre session, autre jour) doit entrer.
@@ -79,8 +82,11 @@ Le temps d'un poste est le **temps réel actif** passé dessus dans la fenêtre 
 supervision, itérations, vérifications), hors temps mort et hors attente de tâches
 autonomes. Pas de moyenne avec un « équivalent humain » : elle surévalue.
 
-- S'appuyer sur les horodatages des sessions et des commits, en retirant les grandes
-  pauses. Estimer honnêtement, sans gonfler ni minorer, au pas de 5 minutes.
+- S'appuyer sur des horodatages réels, en retirant les grandes pauses : les transcripts
+  de Claude Code (`~/.claude/projects/<dossier du projet>/*.jsonl`, champ `timestamp` de
+  chaque ligne) et `git log --format='%ad %s' --since=<coupure>`. Le modèle ne voit pas
+  l'heure des messages : sans ces sources, le tableau est une estimation, et le dire.
+  Estimer honnêtement, sans gonfler ni minorer, au pas de 5 minutes.
 - **Avant-vente exclue** : prospection, proposition commerciale, devis, présentation
   d'une nouvelle offre, même à un client existant. Elle ne figure nulle part.
 - **Poste offert** (geste commercial décidé à l'étape 0) : décrit dans le mail avec la

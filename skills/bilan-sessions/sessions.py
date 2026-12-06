@@ -28,15 +28,17 @@ NON_HUMAIN = ("<", "Base directory for this skill", "This session is being conti
 INTERRUPTION = "[Request interrupted"
 COMPACTION = "This session is being continued"
 BRIEFS = ("Background (from the session", "Here is a note offered by a side agent")
+COMMANDE = re.compile(r"<command-name>/?([^<\s]+)</command-name>")
 ACCORDS = re.compile(r"^(ok|oui|go|yes|merci|parfait|top|vas-y|d'accord|ça marche)[ !.]*$", re.I)
-REFUS = re.compile(r"doesn't want to proceed|was rejected|permission|denied", re.I)
+REFUS = re.compile(r"doesn't want to proceed|was rejected|has been denied", re.I)
 
 
 def horodatage(iso):
     try:
-        return dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
+        d = dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
     except (AttributeError, ValueError):
         return None
+    return d if d.tzinfo else d.replace(tzinfo=dt.timezone.utc)
 
 
 def texte_utilisateur(contenu):
@@ -63,8 +65,8 @@ def analyser(chemin):
             if not isinstance(d, dict) or d.get("isSidechain"):
                 continue
             cwd = cwd or d.get("cwd")
-            if d.get("timestamp"):
-                dates.append(horodatage(d["timestamp"]))
+            quand = horodatage(d.get("timestamp"))
+            dates.append(quand)
             m = d.get("message") or {}
             if d.get("type") == "assistant":
                 if m.get("id") not in vus:
@@ -99,6 +101,10 @@ def analyser(chemin):
                 texte = texte_utilisateur(contenu)
                 if not texte:
                     continue
+                commande = COMMANDE.search(texte)
+                if commande:
+                    skills[commande.group(1)] += 1
+                    continue
                 if texte.startswith(INTERRUPTION):
                     s["interruptions"] += 1
                     interrompu = True
@@ -109,13 +115,14 @@ def analyser(chemin):
                 origine = (d.get("origin") or {}).get("kind")
                 humain = origine == "human" if origine else not d.get("isMeta") and not texte.startswith(NON_HUMAIN)
                 if humain and not texte.startswith(BRIEFS):
-                    messages.append({"texte": texte[:TEXTE_MAX], "claude_avant": dernier_texte[-CONTEXTE_MAX:],
+                    messages.append({"date": quand, "texte": texte[:TEXTE_MAX],
+                                     "claude_avant": dernier_texte[-CONTEXTE_MAX:],
                                      "outils_avant": outils_tour[-12:], "apres_interruption": interrompu})
                     dernier_texte, outils_tour, interrompu = "", [], False
     dates = sorted(x for x in dates if x)
     actif = sum(min((b - a).total_seconds(), PAUSE_MAX) for a, b in zip(dates, dates[1:]))
     return {"id": os.path.basename(chemin)[:-6], "projet": os.path.basename(cwd or os.path.dirname(chemin)),
-            "debut": dates[0] if dates else None, "actif_min": actif / 60, "faits": s, "outils": outils,
+            "actif_min": actif / 60, "faits": s, "outils": outils,
             "erreurs": erreurs, "skills": skills, "modeles": modeles, "messages": messages}
 
 
@@ -125,12 +132,16 @@ def tableau(titre, entetes, lignes):
 
 
 def faits(args):
-    fin = (dt.datetime.fromisoformat(args.jusqu).replace(tzinfo=dt.timezone.utc) + dt.timedelta(days=1)
-           if args.jusqu else dt.datetime.now(dt.timezone.utc))
+    fin = (dt.datetime.fromisoformat(args.jusqu).astimezone() + dt.timedelta(days=1)
+           if args.jusqu else dt.datetime.now().astimezone())
     limite = fin - dt.timedelta(days=args.jours)
     chemins = [c for c in glob.glob(os.path.join(os.path.expanduser(args.racine), "*", "*.jsonl"))
                if dt.datetime.fromtimestamp(os.path.getmtime(c), dt.timezone.utc) >= limite]
-    sessions = [s for s in map(analyser, chemins) if s["debut"] and limite <= s["debut"] < fin and s["messages"]]
+    sessions = []
+    for s in map(analyser, chemins):
+        s["messages"] = [m for m in s["messages"] if m["date"] and limite <= m["date"] < fin]
+        if s["messages"]:
+            sessions.append(s)
     total = collections.Counter()
     outils, erreurs, skills, modeles, projets = (collections.Counter() for _ in range(5))
     for s in sessions:
@@ -149,13 +160,15 @@ def faits(args):
            f"cache lu {total['cache_read_input_tokens']}, cache écrit {total['cache_creation_input_tokens']}"]
     out += tableau("Outils les plus appelés", ["Outil", "Appels", "Erreurs"],
                    [(o, n, erreurs[o]) for o, n in outils.most_common(15)])
-    out += tableau("Skills déclenchés", ["Skill", "Fois"], skills.most_common(20))
+    out += tableau("Skills et commandes déclenchés", ["Skill ou commande", "Fois"], skills.most_common(20))
     out += tableau("Modèles", ["Modèle", "Tours"], modeles.most_common())
     out += tableau("Projets", ["Projet", "Sessions"], projets.most_common(15))
     out += tableau("Sessions les plus lourdes", ["Session", "Projet", "Temps actif (min)", "Interruptions", "Compactions"],
                    [(s["id"][:8], s["projet"], round(s["actif_min"]), s["faits"]["interruptions"], s["faits"]["compactions"])
                     for s in sorted(sessions, key=lambda s: -s["actif_min"])[:10]])
     os.makedirs(os.path.join(args.dossier, "lots"), exist_ok=True)
+    for ancien in glob.glob(os.path.join(args.dossier, "lots", "lot-*.jsonl")):
+        os.remove(ancien)
     with open(os.path.join(args.dossier, "faits.md"), "w") as f:
         f.write("\n".join(out) + "\n")
 
@@ -166,24 +179,35 @@ def faits(args):
     for i in range(k):
         with open(os.path.join(args.dossier, "lots", f"lot-{i + 1:02d}.jsonl"), "w") as f:
             for c in candidats[i::k]:
-                f.write(json.dumps(c, ensure_ascii=False) + "\n")
+                f.write(json.dumps(c, ensure_ascii=False, default=str) + "\n")
     print(f"{len(sessions)} sessions, {len(candidats)} messages à classer en {k} lots : {args.dossier}")
 
 
 def synthese(args):
-    resultats, invalides = [], 0
-    for chemin in sorted(glob.glob(os.path.join(args.dossier, "lots", "lot-*.resultats.jsonl"))):
-        for ligne in open(chemin):
+    resultats, invalides, incomplets = [], 0, []
+    for lot in sorted(glob.glob(os.path.join(args.dossier, "lots", "lot-[0-9][0-9].jsonl"))):
+        attendus = sum(1 for _ in open(lot))
+        chemin = lot[:-6] + ".resultats.jsonl"
+        lus = 0
+        for ligne in open(chemin) if os.path.exists(chemin) else []:
             try:
-                resultats.append(json.loads(ligne))
+                r = json.loads(ligne)
             except json.JSONDecodeError:
+                r = None
+            if isinstance(r, dict) and r.get("id"):
+                resultats.append(r)
+                lus += 1
+            else:
                 invalides += 1
+        if lus != attendus:
+            incomplets.append(f"{os.path.basename(lot)} : {lus} sur {attendus}")
     types = collections.Counter(r.get("type") for r in resultats)
     a_corriger = [r for r in resultats if r.get("type") in ("correction", "frustration", "relance")]
     groupes = collections.defaultdict(list)
     for r in a_corriger:
         groupes[(r.get("cible") or "aucune", r.get("cause") or "autre")].append(r)
     out = [f"# Synthèse du classement : {len(resultats)} messages, {invalides} lignes invalides", ""]
+    out += [f"- Lot incomplet, à relancer : {x}" for x in incomplets]
     out += tableau("Types", ["Type", "Messages"], types.most_common())
     out += tableau("Corrections, frustrations et relances par cible et cause",
                    ["Cible", "Cause", "Messages", "Sessions", "Gravité moyenne"],
@@ -197,7 +221,8 @@ def synthese(args):
         out.append("")
     with open(os.path.join(args.dossier, "synthese.md"), "w") as f:
         f.write("\n".join(out) + "\n")
-    print(f"{len(resultats)} messages classés, {len(a_corriger)} à corriger : {args.dossier}/synthese.md")
+    print(f"{len(resultats)} messages classés, {len(a_corriger)} à corriger, {len(incomplets)} lots incomplets : "
+          f"{args.dossier}/synthese.md")
 
 
 def main():
