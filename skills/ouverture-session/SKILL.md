@@ -55,6 +55,21 @@ quand il veut déléguer le chantier entier, c'est `bras-droit`. Chantier du jou
    projet, `CONTEXT.md` et `docs/adr/` s'ils existent, suivi de projets de l'utilisateur
    quand son `CLAUDE.md` en mentionne un, PR ouvertes (`gh pr list`). Lectures
    volumineuses : déléguer à un agent d'exploration avec un modèle léger fixé.
+   **Fraîcheur du point de reprise** : relever sa date et sa branche, puis
+   `git log --oneline --since="<date du point de reprise>" origin/main <branche>`. Des
+   commits arrivés depuis, ou une branche qui n'est plus la même : tout ce qu'il affirme
+   passe en « à vérifier d'abord » et rien n'en est repris comme vrai sans relecture du
+   code. Point de reprise d'un autre dépôt (son dépôt distant ne correspond pas à
+   `git remote get-url origin`) : l'écarter et le dire.
+   **Provenance** : chaque fait repris (reste à faire, « ça marche », « c'est testé »,
+   cause d'un bug) porte sa source dans la feuille de route : `lancé` (vu tourner, sortie
+   citée), `lu` (vu dans un fichier, le suivi de projets ou une PR), `supposé` (affirmé
+   sans preuve, point de reprise périmé compris). Un `supposé` se vérifie avant de devenir
+   un objectif ou un critère d'acceptation.
+   **Pistes écartées** : relever les approches déjà refusées ou abandonnées, avec leur
+   raison (point de reprise, décisions notées dans le projet ou dans la base de notes de
+   l'utilisateur, corps des PR fermées sans merge). Elles entrent dans la feuille de route
+   et ne se reproposent pas sans le dire.
 4. **Item du backlog** : retrouver sa formulation exacte là où vit le backlog du projet
    (fichier, issue, outil de gestion). Introuvable : demander à l'utilisateur de le coller.
 5. **Pipeline de contrôle** : détecter `build`, `test`, `lint` (`package.json`, sinon
@@ -85,6 +100,11 @@ sessions, puis continuer selon la réponse.
 2. Lister 2 à 5 critères d'acceptation, chacun avec la commande ou le geste qui le prouve
    (test, build, parcours dans le navigateur).
 3. Dire ce qui est HORS périmètre, pour tenir la session sur un seul chantier.
+3 bis. Séparer ce qui n'est **pas encore défini** : une question qui compte pour le
+   chantier mais qu'on ne sait pas encore formuler en critère. Test : peut-on l'énoncer
+   précisément ? Oui : c'est un critère ou du hors périmètre. Non : elle reste « pas
+   encore définie », se lève par un pas d'exploration (lecture, prototype jetable,
+   question à l'utilisateur) et ne se code pas avant.
 4. Flou persistant : besoin mal défini, rédiger une spec courte avec l'utilisateur ;
    décision à éprouver, la soumettre à un interrogatoire contradictoire ; vocabulaire
    métier flou et projet sans `CONTEXT.md`, proposer d'en écrire un. C'est le seul cas où
@@ -123,6 +143,9 @@ Session : [projet], [item]
 Objectif : [phrase vérifiable]
 Critères : [liste courte, avec la preuve de chacun]
 Hors périmètre : [...]
+Pas encore défini : [questions ouvertes, ou « rien »]
+Pistes écartées : [approche, raison ; ou « aucune »]
+Repris : [faits repris de la reprise, chacun marqué lancé, lu ou supposé]
 Ligne de base : [build / test / lint : état avant modification]
 Branche : [type/nom-court]
 Worktree : [../projet-wt-nom, ou « dossier principal » quand il est sauté]
@@ -170,8 +193,12 @@ Hypothèses posées : les écrire sous la trame, une ligne chacune.
 - Le périmètre dérive (nouvelle demande, découverte en route) ? Le dire : l'intégrer et
   mettre à jour la feuille de route, ou le noter pour une autre session. Un défaut hors
   périmètre repéré au passage se signale, il ne se corrige pas dans cette branche.
+- Une approche abandonnée en route rejoint les « Pistes écartées » de la feuille de
+  route, avec sa raison ; une question « pas encore définie » levée devient un critère.
 - Contexte qui gonfle ou fin d'un gros pas : écrire un point de reprise (fichier de
   passation dans le projet, ou skill dédié quand il existe) et proposer de continuer
-  dans une session neuve.
+  dans une session neuve. Le point de reprise porte la branche, les pistes écartées et
+  la provenance de chaque reste (`lancé`, `lu`, `supposé`).
 - Critères d'acceptation tous prouvés : commit, push, PR (jamais de merge sans accord
-  explicite), puis proposer `cloture-session`.
+  explicite ; corps de la PR au format de `cloture-session`, étape 3 point 4 : preuve,
+  réversible ou sans retour, ce que ça touche), puis proposer `cloture-session`.

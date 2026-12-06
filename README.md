@@ -23,6 +23,33 @@ Trois principes les traversent :
 - **Des portes claires** : Claude décide seul des micro-choix et vous garde les actions irréversibles (suppression, merge, déploiement, envoi, publication, dépense).
 - **La sobriété en tokens** : peu de sous-agents, un modèle fixé à chaque appel, une seule vérification par lot.
 
+## Nouveautés de la version 1.1
+
+`ouverture-session` :
+
+- Fraîcheur du point de reprise : des commits arrivés depuis, et tout ce qu'il affirme repasse en « à vérifier d'abord ».
+- Provenance de chaque fait repris (`lancé`, `lu`, `supposé`), un `supposé` se vérifie avant de devenir un critère.
+- Pistes écartées relevées avec leur raison, pour ne pas reproposer une approche déjà refusée.
+- Questions « pas encore définies » séparées des critères et levées par un pas d'exploration avant de coder.
+
+`cloture-session` :
+
+- Filtre avant d'écrire une leçon : preuve citée mot pour mot et niveau de confiance.
+- Contrefactuel, forme la plus solide (test ou contrôle automatique avant la note) et chasse aux doublons.
+- Contrôles rejoués sur le résultat fusionné avec la branche principale avant de proposer le merge.
+- Corps de PR qui dit si le merge est réversible ou sans retour, et ce qu'il touche.
+
+`bras-droit` et ses agents :
+
+- Journal des décisions tenu au fil de l'eau, chaque choix avec ce qu'il coûte s'il est faux.
+- Fichier d'avancement hors git, qui fait foi après une compaction ou une reprise.
+- Critères de lot écrits comme un contrat, dont ce qui ne doit pas changer.
+- Deux verdicts par critère, en local et sur la cible (production, vrai compte).
+- Plafond de correction : une relance, puis un modèle au-dessus, puis Claude tranche lui-même.
+- Preuves de tous les lots rejouées sur l'état final après intégration.
+- `bd-executant` : rapport complet dans un fichier, réponse de 15 lignes au plus avec quatre états, aucun agent imbriqué.
+- `bd-verificateur` : jamais orienté par son brief, rubrique « Impossible à vérifier depuis le diff ».
+
 ## Installation
 
 Dans Claude Code :
