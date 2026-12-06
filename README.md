@@ -30,6 +30,8 @@ Trois principes les traversent :
 
 ## Nouveautés de la version 1.3
 
+La 1.3.1 corrige ce qu'une revue a relevé : le premier tri des mails passe sur accord au lieu de rester à blanc, les relances et les fils lancés par vous sont suivis, `bilan-sessions` filtre les messages par leur date, vide ses anciens lots et signale un lot incomplet, `fin-chantier` lit les horodatages réels et cherche les récaps déjà envoyés.
+
 Deux rituels pour la boîte mail, à lancer à la demande ou chaque matin par une tâche planifiée (`/schedule`) :
 
 - `tri-mails` : la boîte à zéro. Deux libellés par fil, une action (`@Répondre`, `@Action`, `@En attente`, `@Compta`, `@Info`, `@Perso`) et un classement ; une tâche par action, sans doublon, avec le lien du fil ; relance au bout de 10 jours sans réponse ; archivage de tout le reste, jamais de suppression. Le premier passage propose sans rien toucher, et un fichier de règles apprises garde vos corrections.

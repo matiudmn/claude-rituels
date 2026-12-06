@@ -23,8 +23,9 @@ la session, sinon un dossier de `/tmp`), jamais un dépôt git.
 - **Données privées** : les lots contiennent les messages de l'utilisateur et parfois des
   noms de clients. Ils restent dans `<dossier>`, hors de tout dépôt. Le rendu ne cite ni
   client ni extrait de message long.
-- **Coût** : seules les étapes 2 et 6 appellent des modèles. Annoncer le nombre de
-  messages et de sous-agents avant l'étape 2.
+- **Coût** : seules les étapes 2, 5 et 6 appellent des modèles (l'étape 5 reclasse deux
+  périodes par correction passée). Annoncer le nombre de messages et de sous-agents
+  avant chaque classement.
 - Langue et ton : ceux de l'utilisateur et de son `CLAUDE.md`.
 
 ## 1. Faits
@@ -35,7 +36,8 @@ python3 <dossier du skill>/sessions.py faits --jours N --dossier <dossier>
 
 Lire `<dossier>/faits.md` : temps actif (écarts entre événements plafonnés à 5 minutes),
 outils et leurs erreurs, refus, interruptions, compactions, skills déclenchés, modèles,
-tokens, sessions les plus lourdes. Le script écrit aussi les lots de messages à classer
+tokens, sessions les plus lourdes ; seuls les messages tapés sont filtrés par leur date,
+les autres faits couvrent les sessions entières. Le script écrit aussi les lots de messages à classer
 (`<dossier>/lots/lot-NN.jsonl`, un lot pour 400 messages environ, 8 au plus ; le premier
 message de chaque session et les simples accords en sont exclus).
 
@@ -48,8 +50,9 @@ message de chaque session et les simples accords en sont exclus).
   JSON par message, même ordre et même nombre de lignes ; vérifier le compte et la
   validité du JSON ; ne modifier aucun autre fichier ; ne recopier aucun extrait de
   message ; rapport en 3 lignes.
-- Attendre toutes les notifications. Un lot au compte faux : relancer son sous-agent sur
-  les lignes manquantes seulement, jamais les deviner.
+- Attendre toutes les notifications. Un lot au compte faux (l'étape 3 le signale en tête
+  de `synthese.md`) : relancer son sous-agent sur les lignes manquantes seulement, jamais
+  les deviner.
 
 ## 3. Synthèse chiffrée
 
@@ -75,7 +78,7 @@ attendues.
    - outil fragile : proposer le contournement, ou une tâche dans le suivi de
      l'utilisateur.
 4. Ajouter les faits de l'étape 1 qui pèsent : erreurs d'outils récurrentes, refus
-   répétés, sessions trop lourdes ou trop compactées, sous-agents coûteux.
+   répétés, sessions trop lourdes ou trop compactées, modèles et tokens.
 5. Rendre 3 à 7 corrections, classées par gain attendu, chacune avec : constat chiffré,
    cause, correction proposée, emplacement.
 

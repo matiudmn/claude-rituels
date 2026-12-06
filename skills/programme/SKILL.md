@@ -28,7 +28,8 @@ Lire le `CLAUDE.md` global (et celui du dossier courant) pour savoir :
 
 - **où vit la liste de tâches** : un fichier (`TODO.md`, tableau markdown, CSV), un outil
   connecté par un serveur MCP ou une commande, et comment le lire ;
-- **les champs** qu'elle porte, ou leurs équivalents : titre, état, priorité, chantier
+- **les champs** qu'elle porte, ou leurs équivalents : titre, état (dont « à valider »
+  et « en attente d'un tiers »), date de relance, priorité, chantier
   (client, produit ou projet), date prévue, échéance, durée estimée, lien ;
 - **l'agenda**, quand un connecteur d'agenda est disponible ;
 - **la capacité** : 5 h de travail estimé par jour ouvré par défaut (deux blocs de 2 h et
@@ -60,8 +61,9 @@ Sections, dans cet ordre, chacune omise quand elle est vide :
 2. **Aujourd'hui, en blocs** :
    - Éléments du jour : prévus à la date lue, ou en cours.
    - Les grouper par chantier (client, sinon produit, sinon projet). Un chantier qui pèse
-     au moins 1 h fait un bloc ; deux blocs au plus, les plus chargés ; tout le reste va
-     dans la séance d'1 h.
+     au moins 1 h fait un bloc ; deux blocs au plus, les plus chargés ; un bloc prend
+     2 h au plus, par priorité, et le surplus de son chantier glisse au jour suivant
+     (section 3) ; tout le reste va dans la séance d'1 h.
    - **Bloc 1** et **Bloc 2** : le chantier en titre, son total d'heures, puis une ligne
      par élément (titre, lien quand il existe, durée entre parenthèses), par priorité.
    - Sous chaque bloc, le texte prêt à coller qui ouvre sa session Claude, dans un bloc
@@ -89,9 +91,10 @@ Sections, dans cet ordre, chacune omise quand elle est vide :
 ## 3. Charge et temps disponible
 
 - **Capacité du jour** = capacité de base, moins les rendez-vous pros et les absences.
-- **Charge** = somme des durées d'Aujourd'hui et d'En retard, plus 0,25 h par relance
-  due. Un élément sans durée compte 0,25 h, et le dire. Calculer dans le shell, pas de
-  tête.
+- **Charge** = somme des durées d'Aujourd'hui (séance d'1 h et relances dues
+  comprises) et d'En retard, chaque élément compté une seule fois : un élément déjà dans
+  Aujourd'hui ne se recompte pas en retard. Un élément sans durée compte 0,25 h, et le
+  dire. Calculer dans le shell, pas de tête.
 - Une ligne de bilan : « Charge 5,5 h pour 4 h de capacité ».
 - **Débordement** : proposer, chantier par chantier, ce qui glisse au prochain jour
   ouvré qui a de la place, ce qui passe en réserve, ce qui se découpe. Une échéance ne se
