@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Rituels de session pour Claude Code, en français.",
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   "plugins": [
     {
       "name": "rituels",
       "source": "./",
-      "description": "Ouverture et clôture de session, mode bras droit avec un agent exécutant et un agent vérificateur, programme du jour, fin de chantier client et bilan des sessions.",
-      "version": "1.2.0",
+      "description": "Ouverture et clôture de session, mode bras droit avec un agent exécutant et un agent vérificateur, programme du jour, fin de chantier client, bilan des sessions, tri des mails et brouillons de réponse.",
+      "version": "1.3.0",
       "author": { "name": "Matthieu Daumain" },
       "homepage": "https://github.com/MatiuDmn/claude-rituels",
       "repository": "https://github.com/MatiuDmn/claude-rituels",

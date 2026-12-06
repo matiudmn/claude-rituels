@@ -1,6 +1,6 @@
 # Rituels pour Claude Code
 
-Six rituels en français pour cadrer le travail avec Claude Code : la journée, la session, le chantier client et le bilan du mois.
+Huit rituels en français pour cadrer le travail avec Claude Code : la boîte mail, la journée, la session, le chantier client et le bilan du mois.
 
 | Rituel | Quand | Ce qu'il fait |
 |---|---|---|
@@ -9,6 +9,8 @@ Six rituels en français pour cadrer le travail avec Claude Code : la journée, 
 | `bras-droit` | Quand vous déléguez un chantier entier | Claude pilote comme un directeur technique : il découpe, délègue à des sous-agents, vérifie par la preuve et vous réserve les décisions irréversibles |
 | `programme` | Le matin, au premier « bonjour » | Lit votre liste de tâches et votre agenda, range la journée en deux blocs de 2 h sur un seul chantier et une heure de petites tâches, compare la charge au temps disponible et propose ce qui glisse |
 | `fin-chantier` | À la fin d'un chantier client | Cadre par quelques questions, estime le temps réel par poste, prépare le brouillon du mail de récap au client (jamais envoyé) et met à jour votre CRM quand vous en tenez un |
+| `tri-mails` | Chaque matin, avant le programme | Lit chaque fil reçu, pose une action et un classement, crée une tâche par action attendue, programme les relances à 10 jours et archive tout ce qui ne vous attend pas |
+| `reponses-mails` | Juste après le tri | Prépare un brouillon dans chaque fil à répondre et les relances dues, dans votre style, avec des blancs pour ce qu'il ignore ; n'envoie jamais rien |
 | `bilan-sessions` | Une fois par mois | Extrait les faits de vos sessions, fait classer vos corrections par des sous-agents et propose 3 à 7 corrections chiffrées de vos consignes, skills et hooks |
 
 Deux agents accompagnent le mode bras droit :
@@ -25,6 +27,13 @@ Trois principes les traversent :
 - **La preuve avant le « c'est fait »** : un test vu rouge puis vert, un build, une capture. Une affirmation d'agent n'est pas une preuve.
 - **Des portes claires** : Claude décide seul des micro-choix et vous garde les actions irréversibles (suppression, merge, déploiement, envoi, publication, dépense).
 - **La sobriété en tokens** : peu de sous-agents, un modèle fixé à chaque appel, une seule vérification par lot.
+
+## Nouveautés de la version 1.3
+
+Deux rituels pour la boîte mail, à lancer à la demande ou chaque matin par une tâche planifiée (`/schedule`) :
+
+- `tri-mails` : la boîte à zéro. Deux libellés par fil, une action (`@Répondre`, `@Action`, `@En attente`, `@Compta`, `@Info`, `@Perso`) et un classement ; une tâche par action, sans doublon, avec le lien du fil ; relance au bout de 10 jours sans réponse ; archivage de tout le reste, jamais de suppression. Le premier passage propose sans rien toucher, et un fichier de règles apprises garde vos corrections.
+- `reponses-mails` : un brouillon prêt à relire dans chaque fil `@Répondre`, et les brouillons de relance dus, dans le style de votre `CLAUDE.md`. Ce qu'il ne sait pas devient « [à compléter : …] », rien ne part sans vous. Un CRM, quand vous en tenez un, reçoit un échange par message utile.
 
 ## Nouveautés de la version 1.2
 
@@ -70,7 +79,7 @@ Dans Claude Code :
 /plugin install rituels@claude-rituels
 ```
 
-Les rituels se lancent ensuite par leur nom (`/rituels:ouverture-session`, `/rituels:cloture-session`, `/rituels:bras-droit`, `/rituels:programme`, `/rituels:fin-chantier`, `/rituels:bilan-sessions`) ou se déclenchent seuls quand vous dites « nouvelle session », « fin de session », « prends le lead », « le programme du jour », « fais le récap client » ou « bilan des sessions ».
+Les rituels se lancent ensuite par leur nom (`/rituels:ouverture-session`, `/rituels:cloture-session`, `/rituels:bras-droit`, `/rituels:programme`, `/rituels:fin-chantier`, `/rituels:bilan-sessions`, `/rituels:tri-mails`, `/rituels:reponses-mails`) ou se déclenchent seuls quand vous dites « nouvelle session », « fin de session », « prends le lead », « le programme du jour », « fais le récap client », « bilan des sessions », « trie mes mails » ou « prépare mes réponses ».
 
 ## Adapter à votre environnement
 
@@ -79,7 +88,8 @@ Les rituels ne supposent aucun outil en particulier. Ils lisent votre `CLAUDE.md
 - le dossier où se trouvent vos projets ;
 - votre suivi de projets et votre liste de tâches, quand vous en tenez (fichier, tableau, outil), avec les champs utiles (état, priorité, chantier, date prévue, échéance, durée estimée) ;
 - votre temps de travail estimé par jour, quand il diffère de 5 h ;
-- votre CRM et votre outil de mail, quand vous voulez que `fin-chantier` y écrive, et votre charte d'écriture et votre signature ;
+- votre CRM et votre outil de mail, quand vous voulez que `fin-chantier`, `tri-mails` et `reponses-mails` s'en servent, vos adresses, votre charte d'écriture et votre signature ;
+- l'emplacement du fichier des règles apprises du tri, et la phrase qui autorise le tri sans relecture quand vous lui faites confiance ;
 - votre base de notes, quand vous en avez une (Obsidian, Notion...) ;
 - le dossier de sauvegarde des fichiers non versionnés ;
 - votre politique git (par exemple : confirmer avant chaque commit, ou jamais de merge sans accord).
