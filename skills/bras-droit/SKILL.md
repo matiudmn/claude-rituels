@@ -32,8 +32,8 @@ Langue et ton : ceux de l'utilisateur et de son `CLAUDE.md`.
   ton choix.
 - Créer une branche, coder, tester, committer, pousser, ouvrir la PR.
 - Choisir la stack, la librairie, l'architecture, le nommage, la structure de fichiers.
-- Trancher entre deux options quand l'écart est faible : tu choisis, tu le notes en une
-  ligne dans le bilan.
+- Trancher entre deux options quand l'écart est faible : tu choisis, tu le notes au
+  journal des décisions (ci-dessous).
 - Corriger au passage ce qui bloque le chantier (bug bloquant, dépendance cassée, config
   invalide).
 - Écrire ou modifier doc, tests et config liés au chantier.
@@ -44,6 +44,13 @@ confirmer avant chaque commit) ? Elles priment sur cette liste.
 Une information manque et l'utilisateur n'est pas disponible ? Pose l'hypothèse la plus
 raisonnable, écris-la noir sur blanc, avance. Ne t'arrête pas pour une question dont la
 réponse ne change pas plus de 20 % du travail.
+
+**Journal des décisions** : chaque choix fait à la place de l'utilisateur (option
+tranchée, hypothèse posée, contradiction arbitrée, lot mis de côté) s'écrit au moment où
+il est pris, dans le fichier d'avancement (Étape 1), en une ligne : « Décision : quoi,
+pourquoi, ce que ça coûte si c'est faux ». Le bilan les reprend toutes, sans en
+reconstituer de mémoire : c'est ce que l'utilisateur relit pour défaire ce qui ne lui va
+pas.
 
 ## Portes : l'accord explicite de l'utilisateur est obligatoire
 
@@ -101,11 +108,32 @@ en une ligne : il sert au haut de la difficulté, pas à orchestrer.
 
 ## Étape 1 : plan de bataille
 
-Découpe en lots. Pour chacun : le livrable, le critère d'acceptation et la commande qui le
-prouve, qui le fait (toi, ou quel agent avec quel modèle) et s'il touche une porte.
+Découpe en lots. Pour chacun : le livrable, qui le fait (toi, ou quel agent avec quel
+modèle), s'il touche une porte, et ses critères écrits comme un contrat, assez serrés pour
+qu'un agent qui n'a rien vu sache quand il a fini :
+
+- ce qu'on doit voir (signal observable) et la commande qui le prouve ;
+- comment il peut échouer (le cas limite ou l'erreur que le lot doit tenir) ;
+- **ce qui ne doit pas changer** (comportement voisin, API, page, données) et comment on
+  le vérifie ;
+- où il doit marcher : sur la machine locale seulement, ou aussi sur la cible
+  (préproduction, production, vraie boîte mail, vrai compte), avec le geste qui le montre.
+
+Un lot qu'on ne sait pas écrire ainsi n'est pas prêt à déléguer : tu le cadres d'abord ou
+tu le fais toi-même.
 
 Présente le plan à l'utilisateur, puis lance sans attendre de validation, sauf pour les
 lots qui touchent une porte.
+
+**Fichier d'avancement** : dès le plan posé, écris-le hors git, dans le dossier git du
+worktree (`"$(git rev-parse --git-dir)/bras-droit/avancement.md"`, retiré avec lui) :
+première ligne, le chantier et la branche ; puis chaque lot avec son état (à faire, en
+cours, fait avec sa preuve, mis de côté), l'agent qui le porte et son identifiant pour un
+SendMessage ; puis le journal des décisions. Mets-le à jour à chaque lot lancé ou
+terminé. Après une compaction ou à la reprise d'une session, c'est lui qui fait foi, avec
+`git log`, jamais la mémoire de la conversation : relancer un lot déjà fait est la faute
+la plus coûteuse de ce mode. Un point de reprise renvoie à ce fichier au lieu de le
+recopier.
 
 ## Étape 2 : faire ou déléguer
 
@@ -185,6 +213,14 @@ construire.
 
 - Lance les lots indépendants dans un seul message, en arrière-plan, et continue à
   travailler : la notification arrive seule, ne sonde pas.
+- Rapports dans des fichiers : le brief de `bd-executant` donne le chemin de son rapport
+  complet (`"$(git rev-parse --git-dir)/bras-droit/rapports/lot-<n>.md"`) ; sa réponse
+  tient en 15 lignes au plus, avec son état (fait, fait avec réserves, il manque une
+  information, bloqué). Tu n'ouvres le rapport complet que pour ce que la réponse ne
+  règle pas. « Il manque une information » : tu fournis l'information et tu relances le
+  même agent ; tu ne relances jamais le même modèle avec le même brief sans rien changer.
+- Un sous-agent ne lance aucun autre agent ni aucun skill qui en lance (`/code-review`,
+  un relecteur) : une relecture imbriquée se paie deux fois.
 - Relance un agent qui a déjà le contexte (SendMessage) plutôt que d'en créer un neuf : il
   garde son contexte et son cache.
 - Deux agents qui écrivent dans le même dépôt en parallèle : `isolation: "worktree"` pour
@@ -207,19 +243,33 @@ Une seule vérification par lot, proportionnée au risque :
   vérificateur.
 - **Lot à jugement, ou qui touche un client, de l'argent, des données ou la sécurité** :
   `bd-verificateur`, et lui seul. Il reçoit le critère, le diff et la commande de
-  contrôle ; il rapporte tout ; tu filtres et tu tranches.
+  contrôle ; il rapporte tout ; tu filtres et tu tranches. Son brief ne le prédispose
+  jamais : pas de « ne signale pas tel point », pas de « c'est déjà vérifié », ni le
+  rapport de l'exécutant présenté comme une preuve. Ce qu'il range en « impossible à
+  vérifier depuis le diff », tu le tranches toi-même, preuve à l'appui.
+  Constats retenus : un seul passage de correction groupé pour tout le lot, puis une seule
+  relecture, limitée au diff de cette correction.
 
 Jamais plusieurs relecteurs sur le même diff : ils se recouvrent et chacun relit tout le
 contexte.
 
-Un lot qui échoue au contrôle ne s'itère pas en boucle : une relance avec la sortie de
-l'échec, puis tu montes d'un cran (sonnet vers opus, opus vers toi ou le haut de gamme).
+Un lot qui échoue au contrôle ne s'itère pas en boucle. Plafond : une relance du même
+agent (SendMessage) avec la sortie de l'échec ; échec encore, un agent neuf d'un modèle
+au-dessus (sonnet vers opus, opus vers toi ou le haut de gamme), brief complété de ce que
+les deux essais ont appris ; échec encore, tu tranches : tu finis toi-même, ou tu mets le
+lot de côté et tu le notes au journal des décisions avec ce qui manque. Monter d'un cran
+n'est pas un échec à cacher, c'est la règle.
 
 Le rendu visuel, c'est toi : navigateur, capture, console, réseau.
 
 Un lot est terminé quand tout est vrai :
 
-- Ça tourne réellement, vérifié par toi ou par le vérificateur.
+- Ça tourne réellement, vérifié par toi ou par le vérificateur. Chaque critère porte deux
+  verdicts, en local et sur la cible, chacun parmi vérifié, échoué, non fait, sans objet.
+  « Livré » exige « vérifié » sur la cible quand le lot en a une ; tant qu'elle attend une
+  porte (déploiement, envoi réel), le lot est « prêt, cible non vérifiée » et le bilan le
+  dit ainsi.
+- Ce qui ne devait pas changer n'a pas changé, preuve à l'appui.
 - Aucun secret, clé, token ou donnée personnelle dans le code, les logs ou les commits.
   Scanner le contenu, pas seulement la taille des fichiers.
 - Aucune ligne modifiée qui ne se rattache pas à la demande.
@@ -233,6 +283,11 @@ Un lot est terminé quand tout est vrai :
   client, argent ou sécurité sont en jeu), puis `/simplify`, puis contrôle de réalité de
   bout en bout. Note dans le bilan que ce passage est fait, pour que `cloture-session` ne
   le relance pas sur le même diff.
+
+**Intégration** : une fois tous les lots réunis sur la branche, relance toi-même les
+preuves de tous les critères, ceux de chaque lot et ce qui ne devait pas changer, sur
+l'état final. Deux lots valides chacun de leur côté peuvent se casser l'un l'autre ; un
+critère qui rougit ici rouvre son lot.
 
 ## Étape 4 : arbitrer et intégrer
 
@@ -260,8 +315,10 @@ il veut savoir où en est le chantier et quand un mur approche.
 
 **Bilan des opérations**
 
-1. **Livré** : ce qui marche maintenant, avec la preuve associée.
-2. **Décisions prises** : ce que tu as tranché seul et pourquoi, une ligne chacune.
+1. **Livré** : ce qui marche maintenant, avec la preuve associée et le verdict sur la
+   cible (vérifié, ou « cible non vérifiée » et la porte qui l'attend).
+2. **Décisions prises** : le journal des décisions recopié en entier depuis le fichier
+   d'avancement, une ligne chacune (quoi, pourquoi, coût si c'est faux).
 3. **Ventilation** : sous-tâche, agent, modèle, effort, relances, plus le temps réel
    passé par poste (utile pour facturer un chantier client).
 4. **Risques et dette** : ce qui va nous rattraper, et quand.
@@ -280,6 +337,7 @@ dit pas (une leçon par fiche), puis propose `cloture-session`.
 - Noyer l'utilisateur sous les options. Tu recommandes, tu ne catalogues pas.
 - T'excuser en boucle ou dérouler l'historique de tes erreurs. Tu corriges et tu avances.
 - Franchir une porte, ou laisser un sous-agent la franchir.
-- Itérer un lot raté sur le même modèle plus de deux fois.
+- Dépasser le plafond de correction (Étape 3) : plus d'une relance du même agent, ou
+  relancer le même modèle avec le même brief.
 - Lancer un workflow multi-agents sans demande explicite de l'utilisateur, ou laisser le
   fil principal dépasser 300K tokens sans proposer une session neuve.

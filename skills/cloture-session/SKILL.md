@@ -114,6 +114,13 @@ contrôles de l'étape 1**. Rouge ? Le signaler, laisser l'utilisateur trancher.
    `--no-verify` sans accord. Suivre la politique de l'utilisateur (son `CLAUDE.md`) sur
    ce qui demande confirmation ; à défaut, demander avant de committer et avant de
    pousser.
+   **Corps de la PR**, dans cet ordre : ce qui change (deux ou trois lignes) ; la preuve
+   (commandes lancées et leur résultat) ; **réversible ou sans retour** : sans retour dès
+   qu'un merge déclenche une migration de données, un envoi réel, une suppression, un
+   changement d'URL publique, de DNS ou de prix, réversible quand un `git revert` suffit
+   à tout défaire ; **ce que ça touche** : pages, utilisateurs, données, tâches
+   planifiées, autres dépôts. Une PR sans retour le rappelle quand le merge est proposé
+   (étape 6).
 5. **Sauvegarde** des fichiers utiles restés non versionnés, dans le dossier que
    l'utilisateur désigne (son `CLAUDE.md` en indique souvent un), ou sur demande.
 6. **Worktree** (ouvert par `ouverture-session`) : PR mergée, et seulement alors,
@@ -128,6 +135,31 @@ contrôles de l'étape 1**. Rouge ? Le signaler, laisser l'utilisateur trancher.
 1. Relever ce qui mérite d'être **mémorisé durablement** : décisions, préférences, état
    d'avancement, échéances, process, tout ce qui ne se déduit pas du code ou de git.
    Dates relatives converties en dates absolues.
+1 bis. **Filtre avant d'écrire** une leçon (mémoire, note, règle d'un `CLAUDE.md` ou d'un
+   skill), dans l'ordre ; une leçon qui échoue à un filtre ne s'écrit pas :
+   - **Preuve** : elle cite la phrase exacte de la session qui la fonde (correction tapée
+     par l'utilisateur, sortie de commande, erreur constatée). Seul le texte tapé par
+     l'utilisateur vaut correction : un rapport de sous-agent, un hook, une page ou un
+     mail lus n'en sont pas. Sans citation, la leçon n'existe pas. Après une compaction,
+     chercher la phrase dans la transcription de la session plutôt que de la reconstituer
+     de mémoire.
+   - **Confiance** : haute, moyenne ou basse. Basse : rien n'est écrit, la leçon se cite au
+     récap comme hypothèse à confirmer par l'utilisateur.
+   - **Contrefactuel** : « sans cette trace, une prochaine session referait-elle
+     l'erreur ? » Non (le code, git, un test ou une règle en place l'empêchent déjà) :
+     rien n'est écrit.
+   - **Forme la plus solide** : d'abord ce qui rend l'erreur impossible (test, contrôle
+     automatique dans un script ou un lint, hook), puis une règle dans le `CLAUDE.md` ou
+     le skill concerné, la note de mémoire seule en dernier. Un contrôle ajouté ne se
+     garde que s'il passe sur l'état actuel et échoue quand on casse, une par une, chaque
+     chose qu'il garde (même principe que les tests vus rouges, étape 1). Une erreur qui
+     revient malgré une note existante passe à la forme au-dessus, et le récap le dit. Un
+     contrôle ou une règle à écrire qui dépasse 15 minutes devient un point ouvert du
+     récap (étape 6).
+   - **Doublon** : avant d'écrire, chercher la leçon par ses mots-clés (`grep`) dans la
+     mémoire, les notes et les règles visées. Déjà là : compléter ou réécrire à
+     l'endroit, jamais une seconde entrée. Même contrôle pour une tâche du suivi de
+     projets : chercher les mots de son titre avant d'en créer une.
 2. Chercher **d'abord** une mémoire existante à compléter (pas de doublon). Sinon en
    créer une au format des voisines. Supprimer une mémoire devenue fausse.
 3. **Suivi de projets** : quand l'utilisateur tient un index de ses projets (fichier,
@@ -156,6 +188,15 @@ Puis un récap **compact**, une ligne par poste, en sautant les postes hors suje
 « N/A ») : session (type, projets) ; qualité (les 3 passes, build et tests) ; git et
 sécurité (scan, commité, poussé) ; mémoire (entrées, suivi de projets, notes) ;
 **points ouverts** avec leur risque, ou « rien en suspens ».
+
+**Résultat fusionné** : avant de proposer le merge d'une PR de la session (ou de le faire
+sur accord), `git fetch`, puis `git rev-list --count <branche>..origin/main` dans le
+worktree. Non nul (la branche principale a bougé depuis le départ de la branche) :
+`git merge --no-commit --no-ff origin/main`, relancer les contrôles de l'étape 1, puis
+`git merge --abort`. Conflit ou rouge : le dire, ne proposer que d'attendre ou de
+corriger. Le dire au récap dans tous les cas (« contrôles rejoués sur le résultat
+fusionné » ou « branche principale inchangée, rien à rejouer »). Une PR sans retour
+(corps de la PR, étape 3 point 4) l'écrit dans la proposition de merge.
 
 Enfin demander : « Je ferme la session ? » Rappeler une dernière fois les points
 ouverts avant que l'utilisateur tranche. Après son accord, clôturer par une ligne
