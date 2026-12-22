@@ -28,6 +28,14 @@ Trois principes les traversent :
 - **Des portes claires** : Claude décide seul des micro-choix et vous garde les actions irréversibles (suppression, merge, déploiement, envoi, publication, dépense).
 - **La sobriété en tokens** : peu de sous-agents, un modèle fixé à chaque appel, une seule vérification par lot.
 
+## Nouveautés de la version 1.4
+
+`reponses-mails` prépare de quoi répondre, au lieu d'un texte à trous :
+
+- un brouillon, seulement quand la réponse est courte et que tout ce qu'elle dit se trouve dans le fil, la tâche ou le CRM ;
+- un dossier de réponse pour le reste, posé sur la tâche du fil : les demandes numérotées, les faits trouvés avec leur source, ce qui reste à trancher, une recommandation ;
+- une relance s'efface quand l'échange continue dans un autre fil, et un client en reçoit une seule par passage.
+
 ## Nouveautés de la version 1.3
 
 La 1.3.1 corrige ce qu'une revue a relevé : le premier tri des mails passe sur accord au lieu de rester à blanc, les relances et les fils lancés par vous sont suivis, `bilan-sessions` filtre les messages par leur date, vide ses anciens lots et signale un lot incomplet, `fin-chantier` lit les horodatages réels et cherche les récaps déjà envoyés.
@@ -35,7 +43,7 @@ La 1.3.1 corrige ce qu'une revue a relevé : le premier tri des mails passe sur 
 Deux rituels pour la boîte mail, à lancer à la demande ou chaque matin par une tâche planifiée (`/schedule`) :
 
 - `tri-mails` : la boîte à zéro. Deux libellés par fil, une action (`@Répondre`, `@Action`, `@En attente`, `@Compta`, `@Info`, `@Perso`) et un classement ; une tâche par action, sans doublon, avec le lien du fil ; relance au bout de 10 jours sans réponse ; archivage de tout le reste, jamais de suppression. Le premier passage propose sans rien toucher, et un fichier de règles apprises garde vos corrections.
-- `reponses-mails` : un brouillon prêt à relire dans chaque fil `@Répondre`, et les brouillons de relance dus, dans le style de votre `CLAUDE.md`. Ce qu'il ne sait pas devient « [à compléter : …] », rien ne part sans vous. Un CRM, quand vous en tenez un, reçoit un échange par message utile.
+- `reponses-mails` : un brouillon prêt à relire dans chaque fil `@Répondre`, et les brouillons de relance dus, dans le style de votre `CLAUDE.md`. Rien ne part sans vous. Un CRM, quand vous en tenez un, reçoit un échange par message utile.
 
 ## Nouveautés de la version 1.2
 
